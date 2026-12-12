@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Себя импактни</title>
+  <title>Себя импакнти</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     @font-face {
@@ -58,7 +58,6 @@
     .bokeh.b2 { width: 75px; height: 75px; top: 38%; left: -22px; }
     .bokeh.b3 { width: 95px; height: 95px; bottom: 40px; right: 24px; opacity: 0.75; }
 
-    /* Вертикальний слайдер прокрутки праворуч */
     .side-scroll-rail {
       position: fixed;
       top: 12px;
@@ -267,6 +266,10 @@
       font-weight: 700;
     }
 
+    .slider-box label {
+      min-width: 48px;
+    }
+
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -289,15 +292,23 @@
       box-shadow: 0 2px 6px rgba(0, 90, 170, 0.45);
     }
 
-    .size-badge {
-      min-width: 38px;
+    .num-input {
+      width: 58px;
+      padding: 4px 6px;
       text-align: center;
-      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid rgba(255, 255, 255, 0.98);
       color: #0066b8;
-      font-size: 12px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+      box-shadow: inset 0 1px 3px rgba(0, 90, 160, 0.16);
+    }
+    .num-input:focus {
+      border-color: #38beff;
+      background: #ffffff;
     }
 
     .canvas-frame {
@@ -344,7 +355,7 @@
   <div class="bokeh b2"></div>
   <div class="bokeh b3"></div>
 
-  <div class="side-scroll-rail" id="scrollRail" title="Прокрутка сторінки">
+  <div class="side-scroll-rail" id="scrollRail">
     <div class="side-scroll-thumb" id="scrollThumb"></div>
   </div>
 
@@ -353,43 +364,43 @@
       <div class="title-bar">
         <div class="title-left">
           <span class="orb-icon"></span>
-          <span>Meme Studio Aero</span>
+          <span id="appTitle"></span>
         </div>
       </div>
 
       <div class="panel">
         <div class="row">
-          <label for="fileInput" class="file-label">Обрати фото</label>
+          <label for="fileInput" class="file-label" id="fileLabel"></label>
           <input type="file" id="fileInput" accept="image/*" />
-          <button type="button" class="secondary" id="addTextBtn">+ Текст</button>
-          <button type="button" class="secondary" id="delTextBtn">Видалити</button>
-          <button type="button" class="secondary" id="cropModeBtn">Кроп</button>
+          <button type="button" class="secondary" id="addTextBtn"></button>
+          <button type="button" class="secondary" id="delTextBtn"></button>
+          <button type="button" class="secondary" id="cropModeBtn"></button>
         </div>
 
         <div class="crop-bar" id="cropBar">
-          <span>Кроп: тягни рамку або правий нижній кут</span>
-          <button type="button" id="applyCropBtn">Застосувати</button>
-          <button type="button" class="secondary" id="cancelCropBtn">Скасувати</button>
+          <span id="cropHint"></span>
+          <button type="button" id="applyCropBtn"></button>
+          <button type="button" class="secondary" id="cancelCropBtn"></button>
         </div>
 
         <div class="row">
-          <textarea id="textInput" placeholder="Введи текст. Enter додає новий рядок або абзац..."></textarea>
+          <textarea id="textInput"></textarea>
         </div>
 
         <div class="slider-box">
-          <label for="sizeRange">Розмір</label>
+          <label for="sizeRange" id="sizeLabel"></label>
           <input type="range" id="sizeRange" min="16" max="160" value="44" />
-          <span class="size-badge" id="sizeVal">44</span>
+          <input type="number" class="num-input" id="sizeNum" min="8" max="400" value="44" />
         </div>
 
         <div class="slider-box">
-          <label for="angleRange">Кут</label>
+          <label for="angleRange" id="angleLabel"></label>
           <input type="range" id="angleRange" min="-180" max="180" value="0" />
-          <span class="size-badge" id="angleVal">0°</span>
+          <input type="number" class="num-input" id="angleNum" min="-360" max="360" value="0" />
         </div>
 
         <div class="row">
-          <button type="button" class="send-btn" id="sendBtn">Надіслати мем у бот</button>
+          <button type="button" class="send-btn" id="sendBtn"></button>
         </div>
       </div>
     </div>
@@ -400,10 +411,46 @@
       </div>
     </div>
 
-    <div class="status" id="status">Завантаж картинку для початку роботи.</div>
+    <div class="status" id="status"></div>
   </div>
 
   <script>
+    // =========================================================
+    // БЛОК УСІХ ТЕКСТІВ ІНТЕРФЕЙСУ ТА ДЕФОЛТНИХ НАПИСІВ
+    // =========================================================
+    const TEXTS = {
+      pageTitle: "Себя импактни",
+      appTitle: "Себя импактни",
+      scrollRailTitle: "Прокрутка",
+      fileButton: "Выбрать фото",
+      addTextButton: "+ Текст",
+      deleteTextButton: "Удалить",
+      cropButton: "Обрезать",
+      cropHint: "Обрезать: тяни рамку (угол)",
+      applyCropButton: "Применить",
+      cancelCropButton: "Отменить",
+      textPlaceholder: "Введи текст",
+      sizeLabel: "Размер",
+      angleLabel: "Угол",
+      sendButton: "Готово",
+
+      defaultTopText: "ТЕКСТ СВЕРХУ",
+      defaultBottomText: "ТЕКСТ СНИЗУ",
+      newTextDefault: "НОВЫЙ ТЕКСТ",
+
+      statusInitial: "Загрузи картинку для начала",
+      statusImageLoaded: "Картинка загружена",
+      statusNeedImageForCrop: "Сначала загрузите изображение",
+      statusCropApplied: "Обрезано",
+      statusNoInitData: "Нету initData. Запустите Mini App в Telegram.",
+      statusSending: "Идет отправка в бот",
+      statusBlobError: "Ошибка файла",
+      statusSent: "Готово!!1111!!!!",
+      statusServerErrorPrefix: "Ошибка сервера: ",
+      statusRequestErrorPrefix: "Ошибка запроса: "
+    };
+    // =========================================================
+
     const BACKEND_URL = "https://urethra.onrender.com";
 
     const tg = window.Telegram.WebApp;
@@ -415,9 +462,9 @@
     const fileInput = document.getElementById("fileInput");
     const textInput = document.getElementById("textInput");
     const sizeRange = document.getElementById("sizeRange");
-    const sizeVal = document.getElementById("sizeVal");
+    const sizeNum = document.getElementById("sizeNum");
     const angleRange = document.getElementById("angleRange");
-    const angleVal = document.getElementById("angleVal");
+    const angleNum = document.getElementById("angleNum");
     const addTextBtn = document.getElementById("addTextBtn");
     const delTextBtn = document.getElementById("delTextBtn");
     const cropModeBtn = document.getElementById("cropModeBtn");
@@ -426,20 +473,35 @@
     const cancelCropBtn = document.getElementById("cancelCropBtn");
     const sendBtn = document.getElementById("sendBtn");
     const statusEl = document.getElementById("status");
-
     const scrollRail = document.getElementById("scrollRail");
     const scrollThumb = document.getElementById("scrollThumb");
 
+    // Застосування текстів з об'єкта TEXTS
+    document.title = TEXTS.pageTitle;
+    document.getElementById("appTitle").textContent = TEXTS.appTitle;
+    scrollRail.title = TEXTS.scrollRailTitle;
+    document.getElementById("fileLabel").textContent = TEXTS.fileButton;
+    addTextBtn.textContent = TEXTS.addTextButton;
+    delTextBtn.textContent = TEXTS.deleteTextButton;
+    cropModeBtn.textContent = TEXTS.cropButton;
+    document.getElementById("cropHint").textContent = TEXTS.cropHint;
+    applyCropBtn.textContent = TEXTS.applyCropButton;
+    cancelCropBtn.textContent = TEXTS.cancelCropButton;
+    textInput.placeholder = TEXTS.textPlaceholder;
+    document.getElementById("sizeLabel").textContent = TEXTS.sizeLabel;
+    document.getElementById("angleLabel").textContent = TEXTS.angleLabel;
+    sendBtn.textContent = TEXTS.sendButton;
+    statusEl.textContent = TEXTS.statusInitial;
+
     let img = null;
     let items = [
-      { id: 1, text: "ТЕКСТ ЗВЕРХУ", x: 300, y: 70, size: 44, angle: 0 },
-      { id: 2, text: "ТЕКСТ ЗНИЗУ", x: 300, y: 525, size: 44, angle: 0 }
+      { id: 1, text: TEXTS.defaultTopText, x: 300, y: 70, size: 44, angle: 0 },
+      { id: 2, text: TEXTS.defaultBottomText, x: 300, y: 525, size: 44, angle: 0 }
     ];
     let selectedId = 1;
 
-    // Стан жестів для переміщення та обертання двома пальцями
     const activePointers = new Map();
-    let gestureMode = null; // 'drag' | 'pinch' | null
+    let gestureMode = null;
     let dragOffsetX = 0;
     let dragOffsetY = 0;
     let pinchStartAngle = 0;
@@ -447,10 +509,9 @@
     let pinchMidOffsetX = 0;
     let pinchMidOffsetY = 0;
 
-    // Стан кропу
     let cropMode = false;
     let cropRect = { x: 60, y: 60, w: 480, h: 480 };
-    let cropAction = null; // 'move' | 'resize' | null
+    let cropAction = null;
     let cropStartPos = { x: 0, y: 0 };
     let cropStartRect = null;
 
@@ -462,15 +523,15 @@
       const sel = getSelected();
       if (sel) {
         textInput.value = sel.text;
-        sizeRange.value = sel.size;
-        sizeVal.textContent = String(sel.size);
+        sizeRange.value = String(Math.min(Number(sizeRange.max), Math.max(Number(sizeRange.min), sel.size)));
+        sizeNum.value = String(sel.size);
         const deg = Math.round((sel.angle * 180) / Math.PI);
-        angleRange.value = String(deg);
-        angleVal.textContent = `${deg}°`;
+        angleRange.value = String(Math.max(-180, Math.min(180, deg)));
+        angleNum.value = String(deg);
       } else {
         textInput.value = "";
         angleRange.value = "0";
-        angleVal.textContent = "0°";
+        angleNum.value = "0";
       }
     }
 
@@ -531,7 +592,6 @@
       ctx.strokeRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h);
       ctx.setLineDash([]);
 
-      // Маркер зміни розміру в правому нижньому куті
       const handleSize = 22;
       ctx.fillStyle = "#00a8ff";
       ctx.strokeStyle = "#ffffff";
@@ -728,7 +788,7 @@
         sel.y = metrics.midY + pinchMidOffsetY;
         const deg = Math.round((sel.angle * 180) / Math.PI);
         angleRange.value = String(Math.max(-180, Math.min(180, deg)));
-        angleVal.textContent = `${deg}°`;
+        angleNum.value = String(deg);
         draw();
       } else if (gestureMode === "drag" && activePointers.size === 1) {
         sel.x = pos.x - dragOffsetX;
@@ -777,8 +837,8 @@
 
           const baseSize = Math.max(24, Math.round(w * 0.08));
           items = [
-            { id: Date.now() + 1, text: "ТЕКСТ ЗВЕРХУ", x: w / 2, y: h * 0.12, size: baseSize, angle: 0 },
-            { id: Date.now() + 2, text: "ТЕКСТ ЗНИЗУ", x: w / 2, y: h * 0.88, size: baseSize, angle: 0 }
+            { id: Date.now() + 1, text: TEXTS.defaultTopText, x: w / 2, y: h * 0.12, size: baseSize, angle: 0 },
+            { id: Date.now() + 2, text: TEXTS.defaultBottomText, x: w / 2, y: h * 0.88, size: baseSize, angle: 0 }
           ];
           selectedId = items[0].id;
           cropMode = false;
@@ -788,7 +848,7 @@
           syncControls();
           draw();
           updateScrollThumb();
-          statusEl.textContent = "Зображення завантажено.";
+          statusEl.textContent = TEXTS.statusImageLoaded;
         };
         loaded.src = ev.target.result;
       };
@@ -803,26 +863,49 @@
     });
 
     sizeRange.addEventListener("input", () => {
+      const val = Number(sizeRange.value);
+      sizeNum.value = String(val);
       const sel = getSelected();
-      sizeVal.textContent = sizeRange.value;
       if (!sel) return;
-      sel.size = Number(sizeRange.value);
+      sel.size = val;
+      draw();
+    });
+
+    sizeNum.addEventListener("input", () => {
+      const parsed = Number(sizeNum.value);
+      if (!Number.isFinite(parsed) || parsed < 8) return;
+      const clampedForSlider = Math.max(Number(sizeRange.min), Math.min(Number(sizeRange.max), parsed));
+      sizeRange.value = String(clampedForSlider);
+      const sel = getSelected();
+      if (!sel) return;
+      sel.size = parsed;
       draw();
     });
 
     angleRange.addEventListener("input", () => {
-      const sel = getSelected();
       const deg = Number(angleRange.value);
-      angleVal.textContent = `${deg}°`;
+      angleNum.value = String(deg);
+      const sel = getSelected();
       if (!sel) return;
       sel.angle = (deg * Math.PI) / 180;
+      draw();
+    });
+
+    angleNum.addEventListener("input", () => {
+      const parsed = Number(angleNum.value);
+      if (!Number.isFinite(parsed)) return;
+      const clampedForSlider = Math.max(-180, Math.min(180, parsed));
+      angleRange.value = String(clampedForSlider);
+      const sel = getSelected();
+      if (!sel) return;
+      sel.angle = (parsed * Math.PI) / 180;
       draw();
     });
 
     addTextBtn.addEventListener("click", () => {
       const newItem = {
         id: Date.now(),
-        text: "НОВИЙ ТЕКСТ",
+        text: TEXTS.newTextDefault,
         x: canvas.width / 2,
         y: canvas.height / 2,
         size: Math.max(24, Math.round(canvas.width * 0.07)),
@@ -843,7 +926,7 @@
 
     cropModeBtn.addEventListener("click", () => {
       if (!img) {
-        statusEl.textContent = "Спочатку завантажте зображення для кропу.";
+        statusEl.textContent = TEXTS.statusNeedImageForCrop;
         return;
       }
       cropMode = !cropMode;
@@ -911,12 +994,11 @@
         cropModeBtn.classList.remove("active-mode");
         draw();
         updateScrollThumb();
-        statusEl.textContent = "Кроп застосовано.";
+        statusEl.textContent = TEXTS.statusCropApplied;
       };
       croppedImg.src = tempCanvas.toDataURL("image/png");
     });
 
-    // Бічний слайдер прокрутки сторінки
     let isScrollingThumb = false;
 
     function updateScrollThumb() {
@@ -968,14 +1050,14 @@
 
     sendBtn.addEventListener("click", async () => {
       if (!tg.initData) {
-        statusEl.textContent = "Відсутній initData. Запустіть Mini App у Telegram.";
+        statusEl.textContent = TEXTS.statusNoInitData;
         return;
       }
       sendBtn.disabled = true;
       cropMode = false;
       cropBar.classList.remove("visible");
       cropModeBtn.classList.remove("active-mode");
-      statusEl.textContent = "Надсилання зображення у бот...";
+      statusEl.textContent = TEXTS.statusSending;
 
       const prevSelected = selectedId;
       selectedId = null;
@@ -986,7 +1068,7 @@
         draw();
 
         if (!blob) {
-          statusEl.textContent = "Помилка формування файлу.";
+          statusEl.textContent = TEXTS.statusBlobError;
           sendBtn.disabled = false;
           return;
         }
@@ -1002,14 +1084,14 @@
           });
           const data = await res.json();
           if (res.ok && data.ok) {
-            statusEl.textContent = "Надіслано.";
+            statusEl.textContent = TEXTS.statusSent;
             setTimeout(() => tg.close(), 600);
           } else {
-            statusEl.textContent = `Помилка сервера: ${data.error || res.status}`;
+            statusEl.textContent = `${TEXTS.statusServerErrorPrefix}${data.error || res.status}`;
             sendBtn.disabled = false;
           }
         } catch (err) {
-          statusEl.textContent = `Помилка запиту: ${err.message}`;
+          statusEl.textContent = `${TEXTS.statusRequestErrorPrefix}${err.message}`;
           sendBtn.disabled = false;
         }
       }, "image/png");
