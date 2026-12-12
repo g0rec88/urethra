@@ -431,7 +431,7 @@
 
     let img = null;
     let items = [
-      { id: 1, text: "ТЕКСТ ЗВЕРХУ", x: 300, y: 65, size: 44 },
+      { id: 1, text: "ТЕКСТ СВЕРХУ", x: 300, y: 65, size: 44 },
       { id: 2, text: "ТЕКСТ ЗНИЗУ", x: 300, y: 530, size: 44 }
     ];
     let selectedId = 1;
@@ -591,7 +591,7 @@
           sizeRange.max = Math.max(120, Math.round(w * 0.22));
           syncControls();
           draw();
-          statusEl.textContent = "Картинку завантажено ✨";
+          statusEl.textContent = "Загружено";
         };
         loaded.src = ev.target.result;
       };
