@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Редактор мемів</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    @font-face {
+      font-family: 'MyImpact';
+      src: url('./impact.ttf') format('truetype');
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--tg-theme-bg-color, #141414);
+      color: var(--tg-theme-text-color, #ffffff);
+    }
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 160px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background: var(--tg-theme-secondary-bg-color, #222);
+      color: inherit;
+      font-size: 15px;
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      background: var(--tg-theme-button-color, #2ea6ff);
+      color: var(--tg-theme-button-text-color, #ffffff);
+    }
+    button.secondary {
+      background: #333;
+      color: #fff;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .canvas-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      background: #0b0b0b;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #2b2b2b;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      touch-action: none;
+      display: block;
+    }
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      opacity: 0.85;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="row">
+      <input type="file" id="fileInput" accept="image/*" />
+      <button type="button" class="secondary" id="addTextBtn">+ Текст</button>
+      <button type="button" class="secondary" id="delTextBtn">Видалити вибраний</button>
+    </div>
+
+    <div class="row">
+      <input type="text" id="textInput" placeholder="Введи текст і тягни його на картинці..." />
+    </div>
+
+    <div class="row">
+      <label for="sizeRange">Розмір:</label>
+      <input type="range" id="sizeRange" min="16" max="140" value="48" style="flex:1" />
+      <span id="sizeVal">48</span>
+    </div>
+
+    <div class="row">
+      <button type="button" id="sendBtn" style="width: 100%;">Надіслати мем у бот</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="memeCanvas" width="600" height="600"></canvas>
+  </div>
+  <div class="status" id="status">Завантаж картинку для початку.</div>
+
+  <script>
+    const BACKEND_URL = "https://urethra.onrender.com";
+
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    const canvas = document.getElementById("memeCanvas");
+    const ctx = canvas.getContext("2d");
+    const fileInput = document.getElementById("fileInput");
+    const textInput = document.getElementById("textInput");
+    const sizeRange = document.getElementById("sizeRange");
+    const sizeVal = document.getElementById("sizeVal");
+    const addTextBtn = document.getElementById("addTextBtn");
+    const delTextBtn = document.getElementById("delTextBtn");
+    const sendBtn = document.getElementById("sendBtn");
+    const statusEl = document.getElementById("status");
+
+    let img = null;
+    let items = [
+      { id: 1, text: "ТЕКСТ ЗВЕРХУ", x: 300, y: 65, size: 44 },
+      { id: 2, text: "ТЕКСТ ЗНИЗУ", x: 300, y: 530, size: 44 }
+    ];
+    let selectedId = 1;
+    let dragging = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
+    function getSelected() {
+      return items.find(i => i.id === selectedId) || null;
+    }
+
+    function syncControls() {
+      const sel = getSelected();
+      if (sel) {
+        textInput.value = sel.text;
+        sizeRange.value = sel.size;
+        sizeVal.textContent = sel.size;
+      } else {
+        textInput.value = "";
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (img) {
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      } else {
+        ctx.fillStyle = "#1d1d1d";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      for (const item of items) {
+        const upper = item.text.toUpperCase();
+        ctx.font = `${item.size}px MyImpact, Impact, sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        const outline = Math.max(2, Math.round(item.size * 0.08));
+        ctx.lineWidth = outline * 2;
+        ctx.strokeStyle = "#000000";
+        ctx.lineJoin = "round";
+        ctx.strokeText(upper, item.x, item.y);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(upper, item.x, item.y);
+
+        if (item.id === selectedId) {
+          const w = ctx.measureText(upper).width + 16;
+          const h = item.size + 12;
+          ctx.save();
+          ctx.strokeStyle = "#2ea6ff";
+          ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.strokeRect(item.x - w / 2, item.y - h / 2, w, h);
+          ctx.restore();
+        }
+      }
+    }
+
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    function hitTest(px, py) {
+      for (let i = items.length - 1; i >= 0; i--) {
+        const item = items[i];
+        ctx.font = `${item.size}px MyImpact, Impact, sans-serif`;
+        const w = Math.max(60, ctx.measureText(item.text.toUpperCase()).width + 20);
+        const h = item.size + 16;
+        if (
+          px >= item.x - w / 2 &&
+          px <= item.x + w / 2 &&
+          py >= item.y - h / 2 &&
+          py <= item.y + h / 2
+        ) {
+          return item;
+        }
+      }
+      return null;
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      const pos = getCanvasPos(e);
+      const hit = hitTest(pos.x, pos.y);
+      if (hit) {
+        selectedId = hit.id;
+        dragging = true;
+        dragOffsetX = pos.x - hit.x;
+        dragOffsetY = pos.y - hit.y;
+        syncControls();
+        draw();
+      }
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const sel = getSelected();
+      if (!sel) return;
+      const pos = getCanvasPos(e);
+      sel.x = pos.x - dragOffsetX;
+      sel.y = pos.y - dragOffsetY;
+      draw();
+    });
+
+    window.addEventListener("pointerup", () => {
+      dragging = false;
+    });
+
+    fileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const loaded = new Image();
+        loaded.onload = () => {
+          img = loaded;
+          const maxSide = 1080;
+          let w = loaded.width;
+          let h = loaded.height;
+          if (w > maxSide || h > maxSide) {
+            const ratio = Math.min(maxSide / w, maxSide / h);
+            w = Math.round(w * ratio);
+            h = Math.round(h * ratio);
+          }
+          canvas.width = w;
+          canvas.height = h;
+
+          const baseSize = Math.max(24, Math.round(w * 0.08));
+          items = [
+            { id: Date.now() + 1, text: "ТЕКСТ ЗВЕРХУ", x: w / 2, y: h * 0.12, size: baseSize },
+            { id: Date.now() + 2, text: "ТЕКСТ ЗНИЗУ", x: w / 2, y: h * 0.88, size: baseSize }
+          ];
+          selectedId = items[0].id;
+          sizeRange.max = Math.max(120, Math.round(w * 0.22));
+          syncControls();
+          draw();
+          statusEl.textContent = "Картинку завантажено.";
+        };
+        loaded.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    textInput.addEventListener("input", () => {
+      const sel = getSelected();
+      if (!sel) return;
+      sel.text = textInput.value;
+      draw();
+    });
+
+    sizeRange.addEventListener("input", () => {
+      const sel = getSelected();
+      sizeVal.textContent = sizeRange.value;
+      if (!sel) return;
+      sel.size = Number(sizeRange.value);
+      draw();
+    });
+
+    addTextBtn.addEventListener("click", () => {
+      const newItem = {
+        id: Date.now(),
+        text: "НОВИЙ ТЕКСТ",
+        x: canvas.width / 2,
+        y: canvas.height / 2,
+        size: Math.max(24, Math.round(canvas.width * 0.07))
+      };
+      items.push(newItem);
+      selectedId = newItem.id;
+      syncControls();
+      draw();
+    });
+
+    delTextBtn.addEventListener("click", () => {
+      items = items.filter(i => i.id !== selectedId);
+      selectedId = items.length ? items[items.length - 1].id : null;
+      syncControls();
+      draw();
+    });
+
+    sendBtn.addEventListener("click", async () => {
+      if (!tg.initData) {
+        statusEl.textContent = "Немає initData. Відкрий Mini App усередині Telegram.";
+        return;
+      }
+      sendBtn.disabled = true;
+      statusEl.textContent = "Відправляю мем у бот...";
+
+      const prevSelected = selectedId;
+      selectedId = null;
+      draw();
+
+      canvas.toBlob(async (blob) => {
+        selectedId = prevSelected;
+        draw();
+
+        if (!blob) {
+          statusEl.textContent = "Помилка створення картинки.";
+          sendBtn.disabled = false;
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append("init_data", tg.initData);
+        formData.append("image", blob, "meme.png");
+
+        try {
+          const res = await fetch(`${BACKEND_URL}/api/send-meme`, {
+            method: "POST",
+            body: formData
+          });
+          const data = await res.json();
+          if (res.ok && data.ok) {
+            statusEl.textContent = "Готово! Перевір чат з ботом.";
+            setTimeout(() => tg.close(), 700);
+          } else {
+            statusEl.textContent = "Помилка сервера: " + (data.error || res.status);
+            sendBtn.disabled = false;
+          }
+        } catch (err) {
+          statusEl.textContent = "Помилка з'єднання: " + err.message;
+          sendBtn.disabled = false;
+        }
+      }, "image/png");
+    });
+
+    document.fonts.ready.then(() => {
+      syncControls();
+      draw();
+    });
+  </script>
+</body>
+</html>
