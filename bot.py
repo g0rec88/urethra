@@ -23,7 +23,7 @@ from PIL import Image, ImageDraw, ImageFont
 from aiohttp import web
 
 TOKEN = os.getenv("BOT_TOKEN")
-MINIAPP_URL = "https://ТВОЄ_ІМЯ_НА_GITHUB.github.io/НАЗВА_РЕПОЗИТОРІЮ/"
+MINIAPP_URL = "https://g0rec88.github.io/urethra/"
 
 bot = Bot(token=TOKEN)
 dp = Dispatcher()
