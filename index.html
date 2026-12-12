@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Impact</title>
+  <title>Себя импактни</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     @font-face {
@@ -12,13 +12,8 @@
     }
 
     :root {
-      --aero-sky-top: #79d4ff;
-      --aero-sky-mid: #b8eeff;
-      --aero-grass: #7be36b;
-      --aero-aqua: #00a8ff;
-      --aero-aqua-deep: #0066cc;
-      --glass-bg: rgba(255, 255, 255, 0.52);
-      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-bg: rgba(255, 255, 255, 0.56);
+      --glass-border: rgba(255, 255, 255, 0.9);
       --text-dark: #072942;
     }
 
@@ -27,10 +22,10 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
-      padding: 14px;
-      min-height: 100vh;
+      padding: 0;
+      min-height: 100%;
       font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
       color: var(--text-dark);
       background:
@@ -38,11 +33,13 @@
         radial-gradient(circle at 85% 22%, rgba(164, 245, 255, 0.8) 0%, rgba(164, 245, 255, 0) 38%),
         radial-gradient(circle at 75% 88%, rgba(132, 238, 114, 0.65) 0%, rgba(132, 238, 114, 0) 45%),
         linear-gradient(165deg, #4cc3ff 0%, #9ee7ff 48%, #d6fbff 75%, #9af08c 100%);
-      position: relative;
       overflow-x: hidden;
     }
 
-    /* Декоративні світлові орби та бульбашки Frutiger Aero */
+    body {
+      padding: 12px 26px 24px 12px;
+    }
+
     .bokeh {
       position: fixed;
       border-radius: 50%;
@@ -59,7 +56,38 @@
     }
     .bokeh.b1 { width: 130px; height: 130px; top: -25px; right: -20px; }
     .bokeh.b2 { width: 75px; height: 75px; top: 38%; left: -22px; }
-    .bokeh.b3 { width: 95px; height: 95px; bottom: 40px; right: 10px; opacity: 0.75; }
+    .bokeh.b3 { width: 95px; height: 95px; bottom: 40px; right: 24px; opacity: 0.75; }
+
+    /* Вертикальний слайдер прокрутки праворуч */
+    .side-scroll-rail {
+      position: fixed;
+      top: 12px;
+      right: 5px;
+      bottom: 12px;
+      width: 14px;
+      z-index: 20;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: inset 0 1px 4px rgba(0, 80, 145, 0.25);
+      touch-action: none;
+    }
+
+    .side-scroll-thumb {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      min-height: 44px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #8ee8ff 0%, #24b4ff 50%, #0088e6 100%);
+      border: 1px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 85, 160, 0.35), inset 0 1px 1px #ffffff;
+      cursor: grab;
+    }
+
+    .side-scroll-thumb:active {
+      cursor: grabbing;
+    }
 
     .app-shell {
       position: relative;
@@ -71,7 +99,6 @@
       gap: 12px;
     }
 
-    /* Скляне вікно у стилі Windows Aero */
     .aero-window {
       background: var(--glass-bg);
       backdrop-filter: blur(14px) saturate(145%);
@@ -101,7 +128,7 @@
       font-weight: 700;
       font-size: 15px;
       color: #053252;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 10px rgba(255, 255, 255, 0.8);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
     }
 
     .orb-icon {
@@ -113,21 +140,6 @@
       box-shadow: 0 2px 6px rgba(0, 102, 204, 0.45), inset 0 2px 3px rgba(255, 255, 255, 0.9);
       flex-shrink: 0;
     }
-
-    .win-dots {
-      display: flex;
-      gap: 5px;
-    }
-    .win-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.9);
-    }
-    .win-dot.c1 { background: linear-gradient(#9cf3ff, #1da9f2); }
-    .win-dot.c2 { background: linear-gradient(#b5ff9e, #3ac736); }
-    .win-dot.c3 { background: linear-gradient(#ffd0a6, #ff7b29); }
 
     .panel {
       display: flex;
@@ -142,12 +154,10 @@
       flex-wrap: wrap;
     }
 
-    /* Кастомна глянцева кнопка вибору файлу */
     .file-label {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       padding: 9px 14px;
       border-radius: 999px;
       cursor: pointer;
@@ -156,72 +166,45 @@
       color: #063554;
       background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(215,245,255,0.88) 50%, rgba(168,230,255,0.9) 51%, rgba(220,250,255,0.95) 100%);
       border: 1px solid rgba(255, 255, 255, 0.95);
-      box-shadow:
-        0 3px 10px rgba(0, 105, 175, 0.22),
-        inset 0 1px 1px #ffffff;
-      transition: transform 0.12s ease, box-shadow 0.12s ease;
-    }
-    .file-label:active {
-      transform: scale(0.97);
+      box-shadow: 0 3px 10px rgba(0, 105, 175, 0.22), inset 0 1px 1px #ffffff;
     }
     #fileInput {
       display: none;
     }
 
-    /* Скляне поле вводу */
-    input[type="text"] {
-      flex: 1;
-      min-width: 160px;
-      padding: 10px 14px;
+    textarea {
+      width: 100%;
+      min-height: 68px;
+      resize: vertical;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1.5px solid rgba(255, 255, 255, 0.9);
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.8);
       color: #05263d;
-      font-size: 15px;
+      font-family: inherit;
+      font-size: 14px;
       font-weight: 600;
+      line-height: 1.35;
       outline: none;
-      box-shadow:
-        inset 0 2px 5px rgba(0, 90, 160, 0.16),
-        0 1px 0 rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 2px 5px rgba(0, 90, 160, 0.16);
     }
-    input[type="text"]::placeholder {
-      color: rgba(7, 41, 66, 0.55);
-      font-weight: 500;
-    }
-    input[type="text"]:focus {
-      background: rgba(255, 255, 255, 0.94);
+    textarea:focus {
+      background: rgba(255, 255, 255, 0.95);
       border-color: #38beff;
-      box-shadow:
-        inset 0 2px 5px rgba(0, 90, 160, 0.12),
-        0 0 0 3px rgba(56, 190, 255, 0.35);
+      box-shadow: inset 0 2px 5px rgba(0, 90, 160, 0.12), 0 0 0 3px rgba(56, 190, 255, 0.35);
     }
 
-    /* Глянцеві Aqua-кнопки з фірмовим горизонтальним бліком */
     button {
-      position: relative;
-      overflow: hidden;
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.92);
       cursor: pointer;
       font-weight: 700;
-      font-size: 13.5px;
+      font-size: 13px;
       color: #ffffff;
       text-shadow: 0 1px 2px rgba(0, 55, 110, 0.55);
-      background: linear-gradient(
-        180deg,
-        #7ce0ff 0%,
-        #28b8ff 49%,
-        #0095eb 50%,
-        #19b5ff 100%
-      );
-      box-shadow:
-        0 4px 12px rgba(0, 120, 215, 0.35),
-        inset 0 1px 1px rgba(255, 255, 255, 0.95);
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-    button:hover {
-      filter: brightness(1.05);
+      background: linear-gradient(180deg, #7ce0ff 0%, #28b8ff 49%, #0095eb 50%, #19b5ff 100%);
+      box-shadow: 0 4px 12px rgba(0, 120, 215, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.95);
     }
     button:active {
       transform: scale(0.97);
@@ -230,34 +213,23 @@
     button.secondary {
       color: #063554;
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
-      background: linear-gradient(
-        180deg,
-        rgba(255, 255, 255, 0.95) 0%,
-        rgba(222, 246, 255, 0.88) 49%,
-        rgba(182, 232, 255, 0.9) 50%,
-        rgba(226, 249, 255, 0.96) 100%
-      );
-      box-shadow:
-        0 3px 9px rgba(0, 95, 165, 0.18),
-        inset 0 1px 1px #ffffff;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(222, 246, 255, 0.88) 49%, rgba(182, 232, 255, 0.9) 50%, rgba(226, 249, 255, 0.96) 100%);
+      box-shadow: 0 3px 9px rgba(0, 95, 165, 0.18), inset 0 1px 1px #ffffff;
+    }
+
+    button.active-mode {
+      background: linear-gradient(180deg, #ffe38a 0%, #ffb72b 49%, #e88d00 50%, #ffc74d 100%);
+      color: #2b1800;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
     }
 
     button.send-btn {
       width: 100%;
       padding: 12px 18px;
       font-size: 15px;
-      letter-spacing: 0.2px;
-      background: linear-gradient(
-        180deg,
-        #9bf786 0%,
-        #49d63c 49%,
-        #22b818 50%,
-        #5be34d 100%
-      );
+      background: linear-gradient(180deg, #9bf786 0%, #49d63c 49%, #22b818 50%, #5be34d 100%);
       text-shadow: 0 1px 2px rgba(10, 85, 10, 0.55);
-      box-shadow:
-        0 5px 15px rgba(34, 184, 24, 0.35),
-        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      box-shadow: 0 5px 15px rgba(34, 184, 24, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.95);
     }
 
     button:disabled {
@@ -266,7 +238,22 @@
       transform: none;
     }
 
-    /* Повзунок розміру у стилі Aero */
+    .crop-bar {
+      display: none;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .crop-bar.visible {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
     .slider-box {
       display: flex;
       align-items: center;
@@ -274,7 +261,7 @@
       width: 100%;
       padding: 6px 12px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.55);
+      background: rgba(255, 255, 255, 0.58);
       border: 1px solid rgba(255, 255, 255, 0.85);
       font-size: 13px;
       font-weight: 700;
@@ -303,27 +290,24 @@
     }
 
     .size-badge {
-      min-width: 34px;
+      min-width: 38px;
       text-align: center;
       padding: 2px 7px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.95);
       color: #0066b8;
-      font-size: 12.5px;
+      font-size: 12px;
     }
 
-    /* Контейнер для полотна */
     .canvas-frame {
       padding: 8px;
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.48);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1.5px solid rgba(255, 255, 255, 0.88);
       border-radius: 18px;
-      box-shadow:
-        0 10px 26px rgba(0, 80, 145, 0.2),
-        inset 0 1px 1px #ffffff;
+      box-shadow: 0 10px 26px rgba(0, 80, 145, 0.2), inset 0 1px 1px #ffffff;
     }
 
     .canvas-wrap {
@@ -334,7 +318,6 @@
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: inset 0 2px 8px rgba(0, 85, 150, 0.15);
     }
 
     canvas {
@@ -351,10 +334,8 @@
       color: #063554;
       padding: 7px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.62);
+      background: rgba(255, 255, 255, 0.65);
       border: 1px solid rgba(255, 255, 255, 0.85);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
-      box-shadow: 0 3px 10px rgba(0, 90, 160, 0.12);
     }
   </style>
 </head>
@@ -363,40 +344,52 @@
   <div class="bokeh b2"></div>
   <div class="bokeh b3"></div>
 
+  <div class="side-scroll-rail" id="scrollRail" title="Прокрутка сторінки">
+    <div class="side-scroll-thumb" id="scrollThumb"></div>
+  </div>
+
   <div class="app-shell">
     <div class="aero-window">
       <div class="title-bar">
         <div class="title-left">
           <span class="orb-icon"></span>
-          <span>Мемодельня</span>
-        </div>
-        <div class="win-dots">
-          <span class="win-dot c1"></span>
-          <span class="win-dot c2"></span>
-          <span class="win-dot c3"></span>
+          <span>Meme Studio Aero</span>
         </div>
       </div>
 
       <div class="panel">
         <div class="row">
-          <label for="fileInput" class="file-label">Выбрать фото</label>
+          <label for="fileInput" class="file-label">Обрати фото</label>
           <input type="file" id="fileInput" accept="image/*" />
           <button type="button" class="secondary" id="addTextBtn">+ Текст</button>
-          <button type="button" class="secondary" id="delTextBtn">Удалить</button>
+          <button type="button" class="secondary" id="delTextBtn">Видалити</button>
+          <button type="button" class="secondary" id="cropModeBtn">Кроп</button>
+        </div>
+
+        <div class="crop-bar" id="cropBar">
+          <span>Кроп: тягни рамку або правий нижній кут</span>
+          <button type="button" id="applyCropBtn">Застосувати</button>
+          <button type="button" class="secondary" id="cancelCropBtn">Скасувати</button>
         </div>
 
         <div class="row">
-          <input type="text" id="textInput" placeholder="Введи текст и тяни..." />
+          <textarea id="textInput" placeholder="Введи текст. Enter додає новий рядок або абзац..."></textarea>
         </div>
 
         <div class="slider-box">
-          <label for="sizeRange">Размер</label>
-          <input type="range" id="sizeRange" min="16" max="140" value="48" />
-          <span class="size-badge" id="sizeVal">48</span>
+          <label for="sizeRange">Розмір</label>
+          <input type="range" id="sizeRange" min="16" max="160" value="44" />
+          <span class="size-badge" id="sizeVal">44</span>
+        </div>
+
+        <div class="slider-box">
+          <label for="angleRange">Кут</label>
+          <input type="range" id="angleRange" min="-180" max="180" value="0" />
+          <span class="size-badge" id="angleVal">0°</span>
         </div>
 
         <div class="row">
-          <button type="button" class="send-btn" id="sendBtn">Готово (отправить в бот)</button>
+          <button type="button" class="send-btn" id="sendBtn">Надіслати мем у бот</button>
         </div>
       </div>
     </div>
@@ -407,11 +400,10 @@
       </div>
     </div>
 
-    <div class="status" id="status">Загрузи картинку</div>
+    <div class="status" id="status">Завантаж картинку для початку роботи.</div>
   </div>
 
   <script>
-    // ВСТАВ СЮДИ АДРЕСУ ТВОГО СЕРВІСУ НА RENDER (без слеша в кінці)
     const BACKEND_URL = "https://urethra.onrender.com";
 
     const tg = window.Telegram.WebApp;
@@ -424,20 +416,43 @@
     const textInput = document.getElementById("textInput");
     const sizeRange = document.getElementById("sizeRange");
     const sizeVal = document.getElementById("sizeVal");
+    const angleRange = document.getElementById("angleRange");
+    const angleVal = document.getElementById("angleVal");
     const addTextBtn = document.getElementById("addTextBtn");
     const delTextBtn = document.getElementById("delTextBtn");
+    const cropModeBtn = document.getElementById("cropModeBtn");
+    const cropBar = document.getElementById("cropBar");
+    const applyCropBtn = document.getElementById("applyCropBtn");
+    const cancelCropBtn = document.getElementById("cancelCropBtn");
     const sendBtn = document.getElementById("sendBtn");
     const statusEl = document.getElementById("status");
 
+    const scrollRail = document.getElementById("scrollRail");
+    const scrollThumb = document.getElementById("scrollThumb");
+
     let img = null;
     let items = [
-      { id: 1, text: "ТЕКСТ СВЕРХУ", x: 300, y: 65, size: 44 },
-      { id: 2, text: "ТЕКСТ ЗНИЗУ", x: 300, y: 530, size: 44 }
+      { id: 1, text: "ТЕКСТ ЗВЕРХУ", x: 300, y: 70, size: 44, angle: 0 },
+      { id: 2, text: "ТЕКСТ ЗНИЗУ", x: 300, y: 525, size: 44, angle: 0 }
     ];
     let selectedId = 1;
-    let dragging = false;
+
+    // Стан жестів для переміщення та обертання двома пальцями
+    const activePointers = new Map();
+    let gestureMode = null; // 'drag' | 'pinch' | null
     let dragOffsetX = 0;
     let dragOffsetY = 0;
+    let pinchStartAngle = 0;
+    let itemStartAngle = 0;
+    let pinchMidOffsetX = 0;
+    let pinchMidOffsetY = 0;
+
+    // Стан кропу
+    let cropMode = false;
+    let cropRect = { x: 60, y: 60, w: 480, h: 480 };
+    let cropAction = null; // 'move' | 'resize' | null
+    let cropStartPos = { x: 0, y: 0 };
+    let cropStartRect = null;
 
     function getSelected() {
       return items.find(i => i.id === selectedId) || null;
@@ -448,10 +463,37 @@
       if (sel) {
         textInput.value = sel.text;
         sizeRange.value = sel.size;
-        sizeVal.textContent = sel.size;
+        sizeVal.textContent = String(sel.size);
+        const deg = Math.round((sel.angle * 180) / Math.PI);
+        angleRange.value = String(deg);
+        angleVal.textContent = `${deg}°`;
       } else {
         textInput.value = "";
+        angleRange.value = "0";
+        angleVal.textContent = "0°";
       }
+    }
+
+    function getTextLines(item) {
+      return item.text.toUpperCase().split("\n");
+    }
+
+    function getItemBounds(item) {
+      const lines = getTextLines(item);
+      ctx.font = `${item.size}px MyImpact, Impact, sans-serif`;
+      let maxW = 60;
+      for (const line of lines) {
+        const w = ctx.measureText(line).width;
+        if (w > maxW) maxW = w;
+      }
+      const lineHeight = item.size * 1.18;
+      const totalH = Math.max(item.size * 1.2, lines.length * lineHeight);
+      return {
+        w: maxW + 24,
+        h: totalH + 14,
+        lineHeight,
+        lines
+      };
     }
 
     function drawPlaceholder() {
@@ -462,12 +504,50 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Світловий блік на заглушці
       ctx.save();
       ctx.fillStyle = "rgba(255, 255, 255, 0.32)";
       ctx.beginPath();
       ctx.ellipse(canvas.width * 0.5, canvas.height * 0.12, canvas.width * 0.45, canvas.height * 0.18, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCropOverlay() {
+      if (!cropMode) return;
+      ctx.save();
+      ctx.fillStyle = "rgba(0, 20, 40, 0.48)";
+
+      ctx.fillRect(0, 0, canvas.width, cropRect.y);
+      ctx.fillRect(0, cropRect.y + cropRect.h, canvas.width, canvas.height - (cropRect.y + cropRect.h));
+      ctx.fillRect(0, cropRect.y, cropRect.x, cropRect.h);
+      ctx.fillRect(cropRect.x + cropRect.w, cropRect.y, canvas.width - (cropRect.x + cropRect.w), cropRect.h);
+
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2.5;
+      ctx.strokeRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h);
+
+      ctx.strokeStyle = "#00a8ff";
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(cropRect.x, cropRect.y, cropRect.w, cropRect.h);
+      ctx.setLineDash([]);
+
+      // Маркер зміни розміру в правому нижньому куті
+      const handleSize = 22;
+      ctx.fillStyle = "#00a8ff";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.fillRect(
+        cropRect.x + cropRect.w - handleSize / 2,
+        cropRect.y + cropRect.h - handleSize / 2,
+        handleSize,
+        handleSize
+      );
+      ctx.strokeRect(
+        cropRect.x + cropRect.w - handleSize / 2,
+        cropRect.y + cropRect.h - handleSize / 2,
+        handleSize,
+        handleSize
+      );
       ctx.restore();
     }
 
@@ -481,7 +561,11 @@
       }
 
       for (const item of items) {
-        const upper = item.text.toUpperCase();
+        const { w, h, lineHeight, lines } = getItemBounds(item);
+        ctx.save();
+        ctx.translate(item.x, item.y);
+        ctx.rotate(item.angle || 0);
+
         ctx.font = `${item.size}px MyImpact, Impact, sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -490,22 +574,29 @@
         ctx.lineWidth = outline * 2;
         ctx.strokeStyle = "#000000";
         ctx.lineJoin = "round";
-        ctx.strokeText(upper, item.x, item.y);
+
+        const startY = -((lines.length - 1) * lineHeight) / 2;
+        lines.forEach((line, idx) => {
+          const ly = startY + idx * lineHeight;
+          ctx.strokeText(line, 0, ly);
+        });
 
         ctx.fillStyle = "#ffffff";
-        ctx.fillText(upper, item.x, item.y);
+        lines.forEach((line, idx) => {
+          const ly = startY + idx * lineHeight;
+          ctx.fillText(line, 0, ly);
+        });
 
-        if (item.id === selectedId) {
-          const w = ctx.measureText(upper).width + 18;
-          const h = item.size + 14;
-          ctx.save();
+        if (!cropMode && item.id === selectedId) {
           ctx.strokeStyle = "#00a8ff";
           ctx.lineWidth = 2.5;
           ctx.setLineDash([7, 4]);
-          ctx.strokeRect(item.x - w / 2, item.y - h / 2, w, h);
-          ctx.restore();
+          ctx.strokeRect(-w / 2, -h / 2, w, h);
         }
+        ctx.restore();
       }
+
+      drawCropOverlay();
     }
 
     function getCanvasPos(e) {
@@ -518,50 +609,152 @@
       };
     }
 
-    function hitTest(px, py) {
+    function hitTestText(px, py) {
       for (let i = items.length - 1; i >= 0; i--) {
         const item = items[i];
-        ctx.font = `${item.size}px MyImpact, Impact, sans-serif`;
-        const w = Math.max(60, ctx.measureText(item.text.toUpperCase()).width + 20);
-        const h = item.size + 16;
-        if (
-          px >= item.x - w / 2 &&
-          px <= item.x + w / 2 &&
-          py >= item.y - h / 2 &&
-          py <= item.y + h / 2
-        ) {
+        const { w, h } = getItemBounds(item);
+        const dx = px - item.x;
+        const dy = py - item.y;
+        const cos = Math.cos(-(item.angle || 0));
+        const sin = Math.sin(-(item.angle || 0));
+        const localX = dx * cos - dy * sin;
+        const localY = dx * sin + dy * cos;
+
+        if (Math.abs(localX) <= w / 2 && Math.abs(localY) <= h / 2) {
           return item;
         }
       }
       return null;
     }
 
+    function getTwoPointerMetrics() {
+      const pts = Array.from(activePointers.values());
+      const p1 = pts[0];
+      const p2 = pts[1];
+      return {
+        midX: (p1.x + p2.x) / 2,
+        midY: (p1.y + p2.y) / 2,
+        angle: Math.atan2(p2.y - p1.y, p2.x - p1.x)
+      };
+    }
+
+    function detectCropAction(px, py) {
+      const handleRadius = 24;
+      const hx = cropRect.x + cropRect.w;
+      const hy = cropRect.y + cropRect.h;
+      if (Math.hypot(px - hx, py - hy) <= handleRadius) {
+        return "resize";
+      }
+      if (
+        px >= cropRect.x &&
+        px <= cropRect.x + cropRect.w &&
+        py >= cropRect.y &&
+        py <= cropRect.y + cropRect.h
+      ) {
+        return "move";
+      }
+      return null;
+    }
+
     canvas.addEventListener("pointerdown", (e) => {
+      canvas.setPointerCapture(e.pointerId);
       const pos = getCanvasPos(e);
-      const hit = hitTest(pos.x, pos.y);
+
+      if (cropMode) {
+        cropAction = detectCropAction(pos.x, pos.y);
+        cropStartPos = pos;
+        cropStartRect = { ...cropRect };
+        return;
+      }
+
+      activePointers.set(e.pointerId, pos);
+
+      if (activePointers.size >= 2) {
+        const sel = getSelected();
+        if (sel) {
+          const metrics = getTwoPointerMetrics();
+          gestureMode = "pinch";
+          pinchStartAngle = metrics.angle;
+          itemStartAngle = sel.angle || 0;
+          pinchMidOffsetX = sel.x - metrics.midX;
+          pinchMidOffsetY = sel.y - metrics.midY;
+        }
+        return;
+      }
+
+      const hit = hitTestText(pos.x, pos.y);
       if (hit) {
         selectedId = hit.id;
-        dragging = true;
+        gestureMode = "drag";
         dragOffsetX = pos.x - hit.x;
         dragOffsetY = pos.y - hit.y;
         syncControls();
         draw();
+      } else {
+        gestureMode = null;
       }
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!dragging) return;
+      const pos = getCanvasPos(e);
+
+      if (cropMode) {
+        if (!cropAction || !cropStartRect) return;
+        const dx = pos.x - cropStartPos.x;
+        const dy = pos.y - cropStartPos.y;
+        const minSize = 60;
+
+        if (cropAction === "move") {
+          cropRect.x = Math.max(0, Math.min(canvas.width - cropStartRect.w, cropStartRect.x + dx));
+          cropRect.y = Math.max(0, Math.min(canvas.height - cropStartRect.h, cropStartRect.y + dy));
+        } else if (cropAction === "resize") {
+          cropRect.w = Math.max(minSize, Math.min(canvas.width - cropStartRect.x, cropStartRect.w + dx));
+          cropRect.h = Math.max(minSize, Math.min(canvas.height - cropStartRect.y, cropStartRect.h + dy));
+        }
+        draw();
+        return;
+      }
+
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, pos);
+
       const sel = getSelected();
       if (!sel) return;
-      const pos = getCanvasPos(e);
-      sel.x = pos.x - dragOffsetX;
-      sel.y = pos.y - dragOffsetY;
-      draw();
+
+      if (activePointers.size >= 2 && gestureMode === "pinch") {
+        const metrics = getTwoPointerMetrics();
+        sel.angle = itemStartAngle + (metrics.angle - pinchStartAngle);
+        sel.x = metrics.midX + pinchMidOffsetX;
+        sel.y = metrics.midY + pinchMidOffsetY;
+        const deg = Math.round((sel.angle * 180) / Math.PI);
+        angleRange.value = String(Math.max(-180, Math.min(180, deg)));
+        angleVal.textContent = `${deg}°`;
+        draw();
+      } else if (gestureMode === "drag" && activePointers.size === 1) {
+        sel.x = pos.x - dragOffsetX;
+        sel.y = pos.y - dragOffsetY;
+        draw();
+      }
     });
 
-    window.addEventListener("pointerup", () => {
-      dragging = false;
-    });
+    function releasePointer(e) {
+      activePointers.delete(e.pointerId);
+      cropAction = null;
+      if (activePointers.size === 0) {
+        gestureMode = null;
+      } else if (activePointers.size === 1) {
+        const remaining = Array.from(activePointers.values())[0];
+        const sel = getSelected();
+        if (sel) {
+          gestureMode = "drag";
+          dragOffsetX = remaining.x - sel.x;
+          dragOffsetY = remaining.y - sel.y;
+        }
+      }
+    }
+
+    canvas.addEventListener("pointerup", releasePointer);
+    canvas.addEventListener("pointercancel", releasePointer);
 
     fileInput.addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -584,14 +777,18 @@
 
           const baseSize = Math.max(24, Math.round(w * 0.08));
           items = [
-            { id: Date.now() + 1, text: "ТЕКСТ СВЕРХУ", x: w / 2, y: h * 0.12, size: baseSize },
-            { id: Date.now() + 2, text: "ТЕКСТ СНИЗУ", x: w / 2, y: h * 0.88, size: baseSize }
+            { id: Date.now() + 1, text: "ТЕКСТ ЗВЕРХУ", x: w / 2, y: h * 0.12, size: baseSize, angle: 0 },
+            { id: Date.now() + 2, text: "ТЕКСТ ЗНИЗУ", x: w / 2, y: h * 0.88, size: baseSize, angle: 0 }
           ];
           selectedId = items[0].id;
-          sizeRange.max = Math.max(120, Math.round(w * 0.22));
+          cropMode = false;
+          cropBar.classList.remove("visible");
+          cropModeBtn.classList.remove("active-mode");
+          sizeRange.max = Math.max(140, Math.round(w * 0.22));
           syncControls();
           draw();
-          statusEl.textContent = "Загружено";
+          updateScrollThumb();
+          statusEl.textContent = "Зображення завантажено.";
         };
         loaded.src = ev.target.result;
       };
@@ -613,13 +810,23 @@
       draw();
     });
 
+    angleRange.addEventListener("input", () => {
+      const sel = getSelected();
+      const deg = Number(angleRange.value);
+      angleVal.textContent = `${deg}°`;
+      if (!sel) return;
+      sel.angle = (deg * Math.PI) / 180;
+      draw();
+    });
+
     addTextBtn.addEventListener("click", () => {
       const newItem = {
         id: Date.now(),
-        text: "НОВЫЙ ТЕКСТ",
+        text: "НОВИЙ ТЕКСТ",
         x: canvas.width / 2,
         y: canvas.height / 2,
-        size: Math.max(24, Math.round(canvas.width * 0.07))
+        size: Math.max(24, Math.round(canvas.width * 0.07)),
+        angle: 0
       };
       items.push(newItem);
       selectedId = newItem.id;
@@ -634,13 +841,141 @@
       draw();
     });
 
+    cropModeBtn.addEventListener("click", () => {
+      if (!img) {
+        statusEl.textContent = "Спочатку завантажте зображення для кропу.";
+        return;
+      }
+      cropMode = !cropMode;
+      cropBar.classList.toggle("visible", cropMode);
+      cropModeBtn.classList.toggle("active-mode", cropMode);
+      if (cropMode) {
+        const padX = Math.round(canvas.width * 0.1);
+        const padY = Math.round(canvas.height * 0.1);
+        cropRect = {
+          x: padX,
+          y: padY,
+          w: Math.max(60, canvas.width - padX * 2),
+          h: Math.max(60, canvas.height - padY * 2)
+        };
+      }
+      draw();
+    });
+
+    cancelCropBtn.addEventListener("click", () => {
+      cropMode = false;
+      cropBar.classList.remove("visible");
+      cropModeBtn.classList.remove("active-mode");
+      draw();
+    });
+
+    applyCropBtn.addEventListener("click", () => {
+      if (!img || !cropMode) return;
+
+      const scaleX = img.width / canvas.width;
+      const scaleY = img.height / canvas.height;
+      const sx = Math.max(0, Math.round(cropRect.x * scaleX));
+      const sy = Math.max(0, Math.round(cropRect.y * scaleY));
+      const sw = Math.max(10, Math.min(img.width - sx, Math.round(cropRect.w * scaleX)));
+      const sh = Math.max(10, Math.min(img.height - sy, Math.round(cropRect.h * scaleY)));
+
+      const tempCanvas = document.createElement("canvas");
+      tempCanvas.width = sw;
+      tempCanvas.height = sh;
+      const tCtx = tempCanvas.getContext("2d");
+      tCtx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+
+      const croppedImg = new Image();
+      croppedImg.onload = () => {
+        img = croppedImg;
+        const prevW = canvas.width;
+        const prevH = canvas.height;
+        const newW = Math.max(60, Math.round(cropRect.w));
+        const newH = Math.max(60, Math.round(cropRect.h));
+
+        canvas.width = newW;
+        canvas.height = newH;
+
+        items = items.map(item => ({
+          ...item,
+          x: item.x - cropRect.x,
+          y: item.y - cropRect.y
+        }));
+
+        if (prevW !== newW || prevH !== newH) {
+          sizeRange.max = Math.max(140, Math.round(newW * 0.25));
+        }
+
+        cropMode = false;
+        cropBar.classList.remove("visible");
+        cropModeBtn.classList.remove("active-mode");
+        draw();
+        updateScrollThumb();
+        statusEl.textContent = "Кроп застосовано.";
+      };
+      croppedImg.src = tempCanvas.toDataURL("image/png");
+    });
+
+    // Бічний слайдер прокрутки сторінки
+    let isScrollingThumb = false;
+
+    function updateScrollThumb() {
+      const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      const winHeight = window.innerHeight;
+      const scrollable = Math.max(1, docHeight - winHeight);
+      const railHeight = scrollRail.clientHeight;
+      const thumbHeight = Math.max(44, Math.round((winHeight / docHeight) * railHeight));
+      const maxThumbTop = Math.max(0, railHeight - thumbHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / scrollable));
+      scrollThumb.style.height = `${thumbHeight}px`;
+      scrollThumb.style.top = `${Math.round(ratio * maxThumbTop)}px`;
+    }
+
+    function scrollByRailClientY(clientY) {
+      const rect = scrollRail.getBoundingClientRect();
+      const thumbHeight = scrollThumb.offsetHeight;
+      const maxThumbTop = Math.max(1, rect.height - thumbHeight);
+      const targetTop = Math.max(0, Math.min(maxThumbTop, clientY - rect.top - thumbHeight / 2));
+      const ratio = targetTop / maxThumbTop;
+
+      const docHeight = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      const winHeight = window.innerHeight;
+      const scrollable = Math.max(0, docHeight - winHeight);
+      window.scrollTo({ top: ratio * scrollable, behavior: "auto" });
+    }
+
+    scrollRail.addEventListener("pointerdown", (e) => {
+      scrollRail.setPointerCapture(e.pointerId);
+      isScrollingThumb = true;
+      scrollByRailClientY(e.clientY);
+    });
+
+    scrollRail.addEventListener("pointermove", (e) => {
+      if (!isScrollingThumb) return;
+      scrollByRailClientY(e.clientY);
+    });
+
+    scrollRail.addEventListener("pointerup", () => {
+      isScrollingThumb = false;
+    });
+
+    scrollRail.addEventListener("pointercancel", () => {
+      isScrollingThumb = false;
+    });
+
+    window.addEventListener("scroll", updateScrollThumb, { passive: true });
+    window.addEventListener("resize", updateScrollThumb);
+
     sendBtn.addEventListener("click", async () => {
       if (!tg.initData) {
-        statusEl.textContent = "Нема initData. Открой Mini App в Telegram.";
+        statusEl.textContent = "Відсутній initData. Запустіть Mini App у Telegram.";
         return;
       }
       sendBtn.disabled = true;
-      statusEl.textContent = "Отправляю в чат...";
+      cropMode = false;
+      cropBar.classList.remove("visible");
+      cropModeBtn.classList.remove("active-mode");
+      statusEl.textContent = "Надсилання зображення у бот...";
 
       const prevSelected = selectedId;
       selectedId = null;
@@ -651,7 +986,7 @@
         draw();
 
         if (!blob) {
-          statusEl.textContent = "Ошибка.";
+          statusEl.textContent = "Помилка формування файлу.";
           sendBtn.disabled = false;
           return;
         }
@@ -667,14 +1002,14 @@
           });
           const data = await res.json();
           if (res.ok && data.ok) {
-            statusEl.textContent = "Готово! Проверяй чат с ботом.";
-            setTimeout(() => tg.close(), 700);
+            statusEl.textContent = "Надіслано.";
+            setTimeout(() => tg.close(), 600);
           } else {
-            statusEl.textContent = "Ошибка сервера: " + (data.error || res.status);
+            statusEl.textContent = `Помилка сервера: ${data.error || res.status}`;
             sendBtn.disabled = false;
           }
         } catch (err) {
-          statusEl.textContent = "Ошибка соединения: " + err.message;
+          statusEl.textContent = `Помилка запиту: ${err.message}`;
           sendBtn.disabled = false;
         }
       }, "image/png");
@@ -683,6 +1018,7 @@
     document.fonts.ready.then(() => {
       syncControls();
       draw();
+      updateScrollThumb();
     });
   </script>
 </body>
