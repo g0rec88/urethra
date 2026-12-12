@@ -201,7 +201,7 @@ async def handle_send_meme(request):
 
         user_id = int(user["id"])
         photo = BufferedInputFile(img_bytes, filename="meme.png")
-        await bot.send_photo(chat_id=user_id, photo=photo, caption="Тримай мем!")
+        await bot.send_photo(chat_id=user_id, photo=photo, caption="ыыы")
 
         return web.json_response({"ok": True}, headers=headers)
     except Exception as e:
